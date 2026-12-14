@@ -165,6 +165,9 @@ function createVisuals(sat) {
  * - Solar angle layer updates every 60s (declination barely changes)
  */
 function updatePositions() {
+    if (typeof isWarGamesMode !== 'undefined' && isWarGamesMode && document.body.classList.contains('wopr-simulation')) {
+        return;
+    }
     const now = new Date();
     const nowMs = now.getTime();
 

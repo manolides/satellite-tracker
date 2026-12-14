@@ -8,7 +8,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const panel = document.getElementById('prediction-panel');
     if (panel) {
-        panel.style.display = 'block';
+        panel.style.display = 'flex';
     }
 
     // Max Off-Nadir Input Logic
@@ -80,7 +80,8 @@ async function handlePrediction() {
 
     // Secret Code Triggers
     const inputUpper = locationValue.trim().toUpperCase();
-    if (inputUpper === "JOSHUA" || inputUpper === "WOPR" || inputUpper === "WOPR1" || inputUpper === "WOPR_REALTIME") {
+    const isRealtimeCmd = /^WOPR[\s_-]*REALTIME$/.test(inputUpper);
+    if (inputUpper === "JOSHUA" || inputUpper === "WOPR" || inputUpper === "WOPR1" || isRealtimeCmd) {
         if (inputUpper === "JOSHUA" && isWarGamesMode) {
             exitWarGamesMode();
             locationInputEl.value = "";
@@ -89,7 +90,7 @@ async function handlePrediction() {
 
         let scenario = 0;
         if (inputUpper === "WOPR" || inputUpper === "WOPR1") scenario = 1;
-        if (inputUpper === "WOPR_REALTIME") scenario = 4;
+        if (isRealtimeCmd) scenario = 4;
 
         toggleWarGamesMode(scenario);
         locationInputEl.value = "";

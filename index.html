@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=10">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-9XV6E9HN40"></script>
     <script>
@@ -37,8 +37,18 @@
 
     <!-- WarGames Status Display -->
     <div id="wopr-status">
-        <div id="defcon-display">DEFCON 1</div>
+        <div id="defcon-display">DEFCON 4</div>
+        <div id="wopr-substatus">
+            <span id="mission-clock">T+00:00</span>
+            <span id="gmd-counter">GMD INV: 44/44</span>
+        </div>
         <div id="zulu-clock"></div>
+    </div>
+
+    <!-- WOPR Teletype Event Log -->
+    <div id="wopr-teletype" aria-live="polite">
+        <div id="wopr-teletype-header">USSTRATCOM // GLOBAL C4ISR TELETYPE</div>
+        <div id="wopr-teletype-lines"></div>
     </div>
 
     <div id="map"></div>
@@ -132,10 +142,10 @@
     <!-- Application Scripts (load order matters) -->
     <script src="state.js?v=3"></script>
     <script src="solar.js"></script>
-    <script src="tracking.js?v=4"></script>
+    <script src="tracking.js?v=5"></script>
     <script src="satellites.js?v=3"></script>
-    <script src="prediction.js"></script>
-    <script src="wargames.js"></script>
+    <script src="prediction.js?v=6"></script>
+    <script src="wargames.js?v=13"></script>
     <script src="main.js"></script>
 
     <!-- Google Maps API -->
