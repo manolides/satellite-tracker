@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="3D Orbital Satellite Tracker powered by Google Maps 3D API.">
+    <title>Satellite Tracker — 3D Mode</title>
+    <link rel="stylesheet" href="style-3d.css?v=11">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9XV6E9HN40"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-9XV6E9HN40');
+    </script>
+
+    <!-- Load satellite.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/satellite.js/4.0.0/satellite.min.js"></script>
+</head>
+
+<body>
+    <div id="map-3d-container"></div>
+
+    <!-- Subtle optical sensor reticle (visible in Gimbal Lock) -->
+    <div id="sensor-reticle" aria-hidden="true">
+        <div class="reticle-ring"></div>
+        <div class="reticle-cross-h"></div>
+        <div class="reticle-cross-v"></div>
+    </div>
+
+    <!-- Compact Top-Center Live Telemetry Banner (active in tasking/chase camera modes) -->
+    <div id="sensor-hud" style="display: none;">
+        <div id="sensor-hud-title">LIVE SENSOR TELEMETRY</div>
+        <div id="sensor-hud-detail">ALT 620 km • SPD 7.55 km/s</div>
+    </div>
+
+    <div id="branding">
+        Satellite Tracker <span class="badge-3d">3D</span>
+        <a href="../" class="switch-2d-link" title="Return to 2D Map">&larr; 2D Mode</a>
+    </div>
+
+    <!-- Top-Right Fullscreen Control (mirrors 2D Google Maps fullscreen button) -->
+    <button id="fullscreenBtn3D" class="fullscreen-btn-3d" type="button" title="Toggle fullscreen view" aria-label="Toggle fullscreen view">
+        <svg class="fs-icon fs-icon-enter" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+            <path d="M0 0v6h2V2h4V0H0zm16 0h-4v2h4v4h2V0h-2zm0 16h-4v2h6v-6h-2v4zM2 12H0v6h6v-2H2v-4z" fill="currentColor"/>
+        </svg>
+        <svg class="fs-icon fs-icon-exit" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+            <path d="M4 4H0v2h6V0H4v4zm10 0V0h-2v6h6V4h-4zm-2 14h2v-4h4v-2h-6v6zM0 14h4v4h2v-6H0v2z" fill="currentColor"/>
+        </svg>
+    </button>
+
+    <div id="attributions">
+        Data: <a href="https://celestrak.org/" target="_blank">CelesTrak</a>,
+        <a href="https://www.naturalearthdata.com/" target="_blank">Natural Earth</a>
+    </div>
+
+    <!-- Camera & Visualization Toolbar (Bottom Left) -->
+    <div id="controls">
+        <div class="control-section-label">Camera Mode</div>
+        <div class="control-row camera-modes-row" id="cameraModeButtons">
+            <button class="mode-btn" data-mode="noon" title="Lock camera on sunlit Local Noon hemisphere">Local Noon</button>
+            <button class="mode-btn active" data-mode="rotate" title="Slowly rotate around the Earth through day and night">Slow Rotate</button>
+            <button class="mode-btn" data-mode="intercept" title="Auto-cut to live real-time city overflights happening right now">Live Intercept</button>
+            <button class="mode-btn" data-mode="gimbal" title="Lock onto a ground metro and slew along the passing satellite's look angle">Gimbal Lock</button>
+            <button class="mode-btn" data-mode="chase" title="Ride shotgun behind a spacecraft in LEO">Chase Cam</button>
+            <button class="mode-btn" data-mode="director" title="Auto-cycle across global, live intercept, gimbal, and orbital chase views">Auto-Director</button>
+            <button class="mode-btn" data-mode="free" title="Full manual 3D globe navigation">Free Orbit</button>
+        </div>
+
+        <div class="control-row" id="chaseSatRow" style="display: none;">
+            <label for="chaseSatSelect" class="control-label">Target Spacecraft:</label>
+            <select id="chaseSatSelect" class="control-select"></select>
+        </div>
+
+        <div class="control-divider"></div>
+
+        <div class="control-row">
+            <span class="control-label">Basemap:</span>
+            <div class="segmented-group" id="basemapButtons">
+                <button class="seg-btn active" data-basemap="SATELLITE">Satellite</button>
+                <button class="seg-btn" data-basemap="HYBRID">Hybrid</button>
+                <button class="seg-btn" data-basemap="ROADMAP">3D Roadmap</button>
+            </div>
+            <label class="control-check" title="Dim bright daytime surfaces so orbits &amp; footprints pop">
+                <input type="checkbox" id="toggleDimBasemap" checked> Dim Map
+            </label>
+        </div>
+
+        <div class="control-row">
+            <label class="control-check">
+                <input type="checkbox" id="toggleNight" checked> Night Shadow
+            </label>
+            <label class="control-check" title="Illuminate urban sprawl, corridors &amp; cities on the night hemisphere">
+                <input type="checkbox" id="toggleCityLights" checked> Night City Lights
+            </label>
+            <label class="control-check">
+                <input type="checkbox" id="toggleSolar"> Poor Sun Angle
+            </label>
+            <div id="solar-date-controls" class="solar-date-controls">
+                <input type="date" id="solarDateInput" class="solar-date-input">
+                <button id="solarDateReset" class="solar-date-reset">Live</button>
+            </div>
+        </div>
+
+        <div class="control-row">
+            <button id="satOptionsBtn" class="sat-options-btn">Satellites (30cm + Suncatcher)</button>
+            <span id="cameraStatusPill" class="status-pill">SLOW EARTH ROTATION</span>
+        </div>
+
+        <div id="sat-options-panel" class="sat-options-panel">
+            <h4 class="sat-options-title">Active Spacecrafts</h4>
+            <div id="sat-list"></div>
+            <button id="closeSatOptions" class="close-sat-options">Close</button>
+        </div>
+    </div>
+
+    <!-- Legends -->
+    <div id="legends-container">
+        <div id="orbit-legend">
+            <h4>3D Orbit Tracks</h4>
+            <div class="legend-item"><span class="line-icon solid-orbit"></span> EO Future Path</div>
+            <div class="legend-item"><span class="line-icon dotted-orbit"></span> EO Past Path</div>
+            <div class="legend-item"><span class="line-icon suncatcher-orbit"></span> Suncatcher Orbit</div>
+        </div>
+        <div id="map-legend">
+            <h4>Ground Footprints</h4>
+            <div class="legend-item"><span class="circle-icon green"></span> Excellent (&le; 10&deg;)</div>
+            <div class="legend-item"><span class="circle-icon yellow"></span> Good (&le; 20&deg;)</div>
+            <div class="legend-item"><span class="circle-icon red"></span> Fair (&le; 30&deg;)</div>
+            <div class="legend-item"><span class="circle-icon gold"></span> Suncatcher Visibility</div>
+        </div>
+        <div id="sun-legend" class="sun-legend-hidden">
+            <h4>Poor Sun Angle</h4>
+            <div class="legend-item"><span class="square-icon red"></span> Always below 30&deg;</div>
+            <div class="legend-item"><span class="square-icon yellow"></span> Sometimes above 30&deg;</div>
+        </div>
+    </div>
+
+    <!-- Shared pure-math solar helper from 2D root -->
+    <script src="../solar.js"></script>
+    <!-- 3D Fork Scripts -->
+    <script src="state-3d.js?v=5"></script>
+    <script src="solar-3d.js?v=18"></script>
+    <script src="tracking-3d.js?v=20"></script>
+    <script src="main-3d.js?v=26"></script>
+
+    <!-- Google Maps JS API (v=beta for maps3d) -->
+    <script
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDWqXB0Cl1MRRKhfLY97xinkdvNlSjOim4&v=beta&libraries=geometry,maps3d&callback=initMap3D"
+        async defer></script>
+</body>
+
+</html>

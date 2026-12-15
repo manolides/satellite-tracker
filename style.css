@@ -11,20 +11,52 @@ html {
     width: 100%;
 }
 
-#branding {
+#top-bar {
     position: absolute;
     top: 20px;
     left: 20px;
-    bottom: auto;
-    right: auto;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none;
+}
+
+#branding {
     color: white;
     font-size: 24px;
     font-weight: bold;
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    z-index: 1000;
     text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
     pointer-events: none;
     letter-spacing: 1px;
+}
+
+#switch-3d-link {
+    pointer-events: auto;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #cde8ff;
+    text-decoration: none;
+    background: rgba(10, 16, 26, 0.82);
+    border: 1px solid rgba(0, 212, 255, 0.55);
+    padding: 5px 10px;
+    border-radius: 5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#switch-3d-link:hover {
+    background: rgba(0, 140, 255, 0.38);
+    border-color: #66d9ff;
+    color: #fff;
+}
+
+body.wopr-mode #switch-3d-link,
+body.wopr-simulation #switch-3d-link,
+body.shutter-effect #switch-3d-link {
+    display: none;
 }
 
 #controls {
